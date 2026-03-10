@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		46194D0A2F5FE71F007D37F3 /* LlamaSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 46194CF82F5FDE73007D37F3 /* LlamaSwift */; };
+		46194D0B2F5FE720007D37F4 /* SQLiteVec in Frameworks */ = {isa = PBXBuildFile; productRef = 46194D0C2F5FE720007D37F4 /* SQLiteVec */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		46194CE92F5FDE72007D37F3 /* Personal Assistant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Personal Assistant.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +28,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				46194D0A2F5FE71F007D37F3 /* LlamaSwift in Frameworks */,
+				46194D0B2F5FE720007D37F4 /* SQLiteVec in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +72,8 @@
 			);
 			name = "Personal Assistant";
 			packageProductDependencies = (
+				46194CF82F5FDE73007D37F3 /* LlamaSwift */,
+				46194D0C2F5FE720007D37F4 /* SQLiteVec */,
 			);
 			productName = "Personal Assistant";
 			productReference = 46194CE92F5FDE72007D37F3 /* Personal Assistant.app */;
@@ -94,6 +103,10 @@
 			);
 			mainGroup = 46194CE02F5FDE72007D37F3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				46194CF72F5FDE73007D37F3 /* XCRemoteSwiftPackageReference "llama" */,
+				46194D0D2F5FE720007D37F4 /* XCRemoteSwiftPackageReference "SQLiteVec" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 46194CEA2F5FDE72007D37F3 /* Products */;
 			projectDirPath = "";
@@ -332,6 +345,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		46194CF72F5FDE73007D37F3 /* XCRemoteSwiftPackageReference "llama" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/mattt/llama.swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.8216.0;
+			};
+		};
+		46194D0D2F5FE720007D37F4 /* XCRemoteSwiftPackageReference "SQLiteVec" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/jkrukowski/SQLiteVec";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.0.14;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		46194CF82F5FDE73007D37F3 /* LlamaSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 46194CF72F5FDE73007D37F3 /* XCRemoteSwiftPackageReference "llama" */;
+			productName = LlamaSwift;
+		};
+		46194D0C2F5FE720007D37F4 /* SQLiteVec */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 46194D0D2F5FE720007D37F4 /* XCRemoteSwiftPackageReference "SQLiteVec" */;
+			productName = SQLiteVec;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 46194CE12F5FDE72007D37F3 /* Project object */;
 }

@@ -11,7 +11,7 @@ import SwiftUI
 struct Personal_AssistantApp: App {
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
         }
     }
 }

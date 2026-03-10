@@ -1,0 +1,34 @@
+[
+  {
+    "id": "phi3-mini-4k",
+    "name": "Phi-3 mini (4K)",
+    "url": "https://huggingface.co/microsoft/Phi-3-mini-4k-instruct-gguf/resolve/main/Phi-3-mini-4k-instruct-q4.gguf",
+    "size": "~2.2 GB",
+    "specialty": "General chat",
+    "description": "Small, fast Microsoft model. Good for everyday Q&A and short tasks."
+  },
+  {
+    "id": "smollm2-360m",
+    "name": "SmolLM2 360M",
+    "url": "https://huggingface.co/HuggingFaceTB/SmolLM2-360M-Instruct-GGUF/resolve/main/smolmm2-360m-instruct-q4_k_m.gguf",
+    "size": "~250 MB",
+    "specialty": "Fast & small",
+    "description": "Very small and fast. Best for quick answers on device."
+  },
+  {
+    "id": "qwen2-0-5b",
+    "name": "Qwen2 0.5B",
+    "url": "https://huggingface.co/Qwen/Qwen2-0.5B-Instruct-GGUF/resolve/main/qwen2-0.5b-instruct-q4_k_m.gguf",
+    "size": "~400 MB",
+    "specialty": "General chat",
+    "description": "Compact Alibaba model. Multilingual and efficient."
+  },
+  {
+    "id": "tinyllama-1b",
+    "name": "TinyLlama 1.1B",
+    "url": "https://huggingface.co/TheBloke/TinyLlama-1.1B-Chat-v1.0-GGUF/resolve/main/tinyllama-1.1b-chat-v1.0.Q4_K_M.gguf",
+    "size": "~700 MB",
+    "specialty": "General chat",
+    "description": "Small Llama-style model. Good balance of size and quality."
+  }
+]
