@@ -89,15 +89,42 @@ DESC: <summary sentence or empty>
             }
             throw InferenceError.modelLoadFailed("Model file not found. It may have been moved or deleted.")
         }
-        // Build full prompt: system + optional RAG context + user
-        var fullPrompt = systemPrompt + "\n\n"
+        // Build full prompt with explicit role boundaries to reduce role drift.
+        var fullPrompt = """
+        System:
+        \(systemPrompt)
+
+        """
         if let ctx = context, !ctx.isEmpty {
-            fullPrompt += "Relevant context:\n" + ctx + "\n\n"
+            fullPrompt += "Relevant context:\n\(ctx)\n\n"
         }
-        fullPrompt += userMessage
+        fullPrompt += """
+        User:
+        \(userMessage)
+
+        Assistant:
+        """
 
         // Delegate to llama backend (implemented in LlamaBackend.swift to keep C API isolated).
-        return try LlamaBackend.runCompletion(modelPath: path, prompt: fullPrompt)
+        let raw = try LlamaBackend.runCompletion(modelPath: path, prompt: fullPrompt)
+        return cleanAssistantOutput(raw)
+    }
+
+    private func cleanAssistantOutput(_ text: String) -> String {
+        var output = text.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        // If the model echoes the role header, strip it.
+        if output.lowercased().hasPrefix("assistant:") {
+            output = String(output.dropFirst("assistant:".count)).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        // Stop when model starts a new fake turn.
+        let stopMarkers = ["\nUser:", "\nUSER:", "\nHuman:", "\nHUMAN:", "\nSystem:", "\nSYSTEM:"]
+        if let cut = stopMarkers.compactMap({ output.range(of: $0) }).map(\.lowerBound).min() {
+            output = String(output[..<cut]).trimmingCharacters(in: .whitespacesAndNewlines)
+        }
+
+        return output
     }
 
     private func parseTitle(from reply: String) -> String? {

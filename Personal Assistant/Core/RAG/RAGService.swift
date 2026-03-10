@@ -32,10 +32,27 @@ final class RAGService: Sendable {
 
     private func deriveQuery(from message: String) -> String {
         let trimmed = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard isSearchWorthy(trimmed) else { return "" }
         if trimmed.count > 80 {
             return String(trimmed.prefix(80))
         }
         return trimmed
+    }
+
+    private func isSearchWorthy(_ text: String) -> Bool {
+        let lower = text.lowercased()
+        let greetings: Set<String> = [
+            "hi", "hey", "hello", "yo", "sup", "good morning", "good afternoon", "good evening"
+        ]
+        if greetings.contains(lower) { return false }
+
+        let tokens = lower
+            .split { $0.isWhitespace || $0.isNewline || $0.isPunctuation }
+            .map(String.init)
+        // Very short chit-chat should not trigger web retrieval.
+        if tokens.count <= 2 && !text.contains("?") { return false }
+        if text.count < 8 && !text.contains("?") { return false }
+        return true
     }
 
     private func formatContext(results: [SearchResult]) -> String {

@@ -178,19 +178,19 @@ final class ChatStore: ObservableObject {
             let template = templateStore.template(id: templateIdForPrompt)
             let systemPrompt = template?.systemPrompt ?? DefaultTemplates.general.systemPrompt
 
-            // Build short conversational context (last few turns) so the model has history,
-            // but without explicit USER:/ASSISTANT: markers that can leak into the reply.
-            let recentHistory = messages
+            // Build LangChain-style short chat history window.
+            let historyWindow = messages
                 .filter { $0.tabId == tabId }
-                .suffix(6)
-                .map { $0.content }
-                .joined(separator: "\n\n")
-
-            // Retrieve a few semantically similar past snippets for extra context.
-            let similarSnippets = (try? await db.searchSimilarMessagesContents(tabId: tabId, query: trimmed, limit: 4)) ?? []
-            let semanticContext = similarSnippets.isEmpty
-                ? ""
-                : "\n\nSimilar past snippets:\n" + similarSnippets.joined(separator: "\n---\n")
+                .dropLast() // exclude current user message; it is injected separately
+                .suffix(8)
+            let memorySnippets = await ChatMemoryRetriever.retrieve(
+                db: db,
+                tabId: tabId,
+                query: trimmed,
+                recentMessages: Array(historyWindow),
+                rawLimit: 6,
+                topK: 3
+            )
 
             var context: String? = nil
             let useWeb = useWebForMessage ?? template?.useWebWhenOnline ?? false
@@ -198,24 +198,18 @@ final class ChatStore: ObservableObject {
                 context = await ragService.retrieveContext(for: trimmed)
             }
 
-            let conversationUserMessage: String
-            if recentHistory.isEmpty && semanticContext.isEmpty {
-                conversationUserMessage = trimmed
-            } else {
-                conversationUserMessage = """
-                Previous conversation:
-                \(recentHistory)
-
-                \(semanticContext.isEmpty ? "" : semanticContext + "\n\n")Current question:
-                \(trimmed)
-                """
-            }
+            let conversationUserMessage = ChatPromptBuilder.build(
+                userMessage: trimmed,
+                history: Array(historyWindow),
+                memories: memorySnippets
+            )
 
             assistantContent = try await inference.complete(
                 systemPrompt: systemPrompt,
                 userMessage: conversationUserMessage,
                 context: context
             )
+            assistantContent = ChatResponseSanitizer.sanitize(assistantContent)
         } catch {
             assistantContent = "Error: \(error.localizedDescription)"
         }
@@ -270,4 +264,5 @@ final class ChatStore: ObservableObject {
             // Non-fatal; tab keeps "New chat"
         }
     }
+
 }

@@ -54,9 +54,10 @@ enum LlamaBackend {
         throw InferenceError.completionFailed("Could not create sampler")
     }
     defer { llama_sampler_free(chain) }
-    llama_sampler_chain_add(chain, llama_sampler_init_top_k(50))
-    llama_sampler_chain_add(chain, llama_sampler_init_top_p(0.9, 1))
-    llama_sampler_chain_add(chain, llama_sampler_init_temp(0.8))
+    llama_sampler_chain_add(chain, llama_sampler_init_top_k(40))
+    llama_sampler_chain_add(chain, llama_sampler_init_top_p(0.85, 1))
+    // Lower temperature to reduce "self-dialogue" drift on smaller local models.
+    llama_sampler_chain_add(chain, llama_sampler_init_temp(0.6))
     llama_sampler_chain_add(chain, llama_sampler_init_dist(0))
     _ = llama_set_sampler(ctx, 0, chain)
 
@@ -96,7 +97,7 @@ enum LlamaBackend {
 
     // Generation loop
     var output: [llama_token] = []
-    let maxNewTokens = 512
+    let maxNewTokens = 220
     var genPos = pos
 
     for _ in 0..<maxNewTokens {
