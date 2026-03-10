@@ -1,5 +1,5 @@
 {
-  "originHash" : "443277fb4fb48b77ec44769c8e04797daff677fb0f220a2887c09f7bea21ff1b",
+  "originHash" : "2e6f1b0e9206478dbf0dd12a35f74562cb1e0efa60df66f116594f050d84c0dd",
   "pins" : [
     {
       "identity" : "llama.swift",
@@ -8,15 +8,6 @@
       "state" : {
         "revision" : "d0c541c2c7114166469bd0d014e376cd95e4d39a",
         "version" : "2.8252.0"
-      }
-    },
-    {
-      "identity" : "sqlitevec",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/jkrukowski/SQLiteVec",
-      "state" : {
-        "revision" : "1504246d0900db950a5065f43fce964bf4adceda",
-        "version" : "0.0.14"
       }
     }
   ],
