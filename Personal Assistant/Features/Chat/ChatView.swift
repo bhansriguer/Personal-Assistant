@@ -600,6 +600,13 @@ private struct MessageRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 6)
+        .contextMenu {
+            Button {
+                UIPasteboard.general.string = message.content
+            } label: {
+                Label("Copy message", systemImage: "doc.on.doc")
+            }
+        }
     }
 }
 

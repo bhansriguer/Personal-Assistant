@@ -99,7 +99,8 @@ final class ChatStore: ObservableObject {
         let tab = TabRecord(id: id, title: "New chat", description: nil, templateId: templateId)
         do {
             try await db.insertTab(tab)
-            tabs.append(tab)
+            // Newest chat should appear at the top of the list.
+            tabs.insert(tab, at: 0)
             selectedTabId = id
             messages = []
         } catch {
@@ -146,7 +147,8 @@ final class ChatStore: ObservableObject {
             let tab = TabRecord(id: id, title: "New chat", description: nil, templateId: DefaultTemplates.general.id)
             do {
                 try await db.insertTab(tab)
-                tabs.append(tab)
+                // Insert new tab at the top so it matches loadTabs() ordering (newest first).
+                tabs.insert(tab, at: 0)
                 selectedTabId = id
                 messages = []
                 tabId = id
@@ -176,12 +178,13 @@ final class ChatStore: ObservableObject {
             let template = templateStore.template(id: templateIdForPrompt)
             let systemPrompt = template?.systemPrompt ?? DefaultTemplates.general.systemPrompt
 
-            // Build short conversational context (last few turns) so the model has history.
+            // Build short conversational context (last few turns) so the model has history,
+            // but without explicit USER:/ASSISTANT: markers that can leak into the reply.
             let recentHistory = messages
                 .filter { $0.tabId == tabId }
                 .suffix(6)
-                .map { "\($0.role.uppercased()): \($0.content)" }
-                .joined(separator: "\n")
+                .map { $0.content }
+                .joined(separator: "\n\n")
 
             // Retrieve a few semantically similar past snippets for extra context.
             let similarSnippets = (try? await db.searchSimilarMessagesContents(tabId: tabId, query: trimmed, limit: 4)) ?? []
@@ -196,10 +199,16 @@ final class ChatStore: ObservableObject {
             }
 
             let conversationUserMessage: String
-            if recentHistory.isEmpty {
-                conversationUserMessage = "USER: \(trimmed)\nASSISTANT:"
+            if recentHistory.isEmpty && semanticContext.isEmpty {
+                conversationUserMessage = trimmed
             } else {
-                conversationUserMessage = recentHistory + semanticContext + "\n\nUSER: \(trimmed)\nASSISTANT:"
+                conversationUserMessage = """
+                Previous conversation:
+                \(recentHistory)
+
+                \(semanticContext.isEmpty ? "" : semanticContext + "\n\n")Current question:
+                \(trimmed)
+                """
             }
 
             assistantContent = try await inference.complete(

@@ -87,8 +87,9 @@ final class DatabaseService: Sendable {
     // MARK: - Tabs
 
     func loadTabs() async throws -> [TabRecord] {
+        // Show newest conversations at the top.
         let rows = try await db.query(
-            "SELECT id, title, description, template_id, created_at FROM tabs ORDER BY created_at ASC",
+            "SELECT id, title, description, template_id, created_at FROM tabs ORDER BY created_at DESC",
             params: []
         )
         return rows.compactMap { row in

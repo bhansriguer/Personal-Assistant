@@ -53,13 +53,18 @@ final class InferenceService: InferenceServiceProtocol, @unchecked Sendable {
     }
 
     func summarizeForTitle(messages: [(role: String, content: String)]) async throws -> (title: String, description: String?) {
-        let content = messages.prefix(8).map { "\($0.role.uppercased()): \($0.content)" }.joined(separator: "\n")
+        // Use only the first few and last few messages to capture both start and recent context.
+        let head = messages.prefix(3)
+        let tail = messages.suffix(3)
+        let sample = Array((head + tail).prefix(6))
+        let content = sample.map { "\($0.role.uppercased()): \($0.content)" }.joined(separator: "\n")
         let prompt = """
-You are summarizing a chat for a sidebar.
+You are summarizing this conversation for a chat sidebar.
 
-Write:
-- A short, descriptive title (3–6 words, no quotes, no prefixes).
-- One concise summary sentence (<= 80 characters).
+1. Pick a short, meaningful title (3–6 words) that describes the main topic.
+   - No quotes.
+   - No prefixes like "Title:".
+2. Write one clear, concise description (<= 80 characters) that explains what the chat is about.
 
 Respond in exactly this format:
 TITLE: <title>

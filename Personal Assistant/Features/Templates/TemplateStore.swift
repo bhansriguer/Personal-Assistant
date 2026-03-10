@@ -14,7 +14,17 @@ enum DefaultTemplates {
         id: "general",
         name: "General",
         shortDescription: "General knowledge and everyday questions",
-        systemPrompt: "You are a helpful assistant. Answer clearly and concisely. Cover general knowledge, explanations, and practical advice. Be accurate and cite reasoning when useful. When relevant web context is provided, use it to inform your answer.",
+        systemPrompt: """
+You are a concise, practical assistant.
+
+When the user asks something, you:
+- Answer the question directly in plain language.
+- Focus on helpful explanations, concrete tips, and examples.
+- Prefer a short paragraph or a few bullet points over long essays.
+- Do NOT respond with lists of hypothetical questions (“Snippet 1”, “Can you tell me…”, etc.).
+- Only ask clarifying questions when absolutely necessary.
+- When web or extra context is provided, use it to improve accuracy, but do not just restate it.
+""",
         useWebWhenOnline: true,
         isDefault: true
     )
